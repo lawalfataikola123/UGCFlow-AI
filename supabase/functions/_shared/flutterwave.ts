@@ -7,10 +7,7 @@ export const corsHeaders = {
 };
 
 export function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
+  return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
 
 export function adminClient() {
@@ -26,10 +23,7 @@ export async function authenticatedUser(req: Request) {
   const url = Deno.env.get("SUPABASE_URL");
   const anon = Deno.env.get("SUPABASE_ANON_KEY");
   if (!url || !anon) throw new Error("Supabase Auth configuration is missing.");
-  const client = createClient(url, anon, {
-    global: { headers: { Authorization: auth } },
-    auth: { persistSession: false },
-  });
+  const client = createClient(url, anon, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
   const { data, error } = await client.auth.getUser();
   return error ? null : data.user;
 }
@@ -41,41 +35,35 @@ export async function verifyFlutterwave(id: string | number) {
     headers: { Authorization: `Bearer ${secret}`, Accept: "application/json" },
   });
   const payload = await response.json();
-  if (!response.ok || payload.status !== "success" || !payload.data) {
-    throw new Error("Flutterwave could not verify this transaction.");
-  }
+  if (!response.ok || payload.status !== "success" || !payload.data) throw new Error("Flutterwave could not verify this transaction.");
   return payload.data;
 }
 
-export async function applyVerifiedPayment(tx: Record<string, unknown>) {
+export async function applyVerifiedPayment(tx: Record<string, any>) {
   const db = adminClient();
   const txRef = String(tx.tx_ref ?? "");
   if (!txRef || tx.status !== "successful") throw new Error("Payment is not successful.");
-  const { data: payment, error: findError } = await db
-    .from("payments").select("*").eq("provider_reference", txRef).maybeSingle();
+  const { data: payment, error: findError } = await db.from("payments").select("*").eq("provider_reference", txRef).maybeSingle();
   if (findError || !payment) throw new Error("No matching pending payment was found.");
   if (String(tx.currency).toUpperCase() !== String(payment.currency).toUpperCase()
-      || Number(tx.amount) < Number(payment.amount)) {
-    throw new Error("Verified payment amount or currency does not match the order.");
-  }
+      || Number(tx.amount) < Number(payment.amount)) throw new Error("Verified payment amount or currency does not match the order.");
+
+  const isLifetime = payment.plan === "pro_lifetime";
   const { error: updateError } = await db.from("payments").update({
-    status: "successful",
-    provider: "flutterwave",
-    flutterwave_transaction_id: String(tx.id),
-    updated_at: new Date().toISOString(),
+    status: "successful", provider: "flutterwave",
+    flutterwave_transaction_id: String(tx.id), updated_at: new Date().toISOString(),
   }).eq("id", payment.id);
   if (updateError) throw updateError;
 
-  const end = new Date();
-  end.setMonth(end.getMonth() + 1);
+  const end = isLifetime ? null : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   const { error: subError } = await db.from("subscriptions").upsert({
     user_id: payment.user_id,
     provider: "flutterwave",
     provider_customer_id: tx.customer?.id ? String(tx.customer.id) : null,
     provider_subscription_id: txRef,
-    plan: payment.plan ?? "pro",
+    plan: payment.plan ?? "pro_monthly",
     status: "active",
-    current_period_end: end.toISOString(),
+    current_period_end: end,
     updated_at: new Date().toISOString(),
   }, { onConflict: "user_id" });
   if (subError) throw subError;

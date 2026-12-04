@@ -3,6 +3,7 @@ alter table public.payments
   add column if not exists plan text,
   add column if not exists flutterwave_transaction_id text,
   add column if not exists checkout_url text,
+  add column if not exists created_at timestamptz not null default now(),
   add column if not exists updated_at timestamptz not null default now();
 
 alter table public.subscriptions

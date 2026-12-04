@@ -1,2 +1,34 @@
-# UGCFlow-AI
-UGCFlow AI — creator marketplace and AI-powered UGC production platform.
+# UGCFlow AI
+
+Create. Collaborate. Convert. A UGC product combining a creator marketplace with an AI-assisted content studio.
+
+## Included in this first scaffold
+- Responsive React + TypeScript SaaS dashboard
+- Interactive UGC script studio with configurable brief and a clearly labelled local demo fallback
+- Creator discovery cards and search
+- Campaign draft creation and progress views
+- Saved creative library
+- Supabase client wiring and initial PostgreSQL schema with RLS starter policies
+- GitHub Actions build workflow
+
+## Stack
+React 19 · TypeScript · Vite · Lucide · Supabase
+
+## Local development
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+## Supabase
+Run `supabase/schema.sql` in the Supabase SQL Editor. Add the project URL and anon key to your environment. Configure Auth providers and storage buckets. Review every RLS policy with test accounts before using real customer data.
+
+## AI provider
+The UI calls `POST /api/generate`. A local demo draft is shown if the endpoint is not configured. Implement the API server-side with an OpenAI-compatible provider. Keep all private AI credentials on the server; never expose them through Vite `VITE_*` variables.
+
+## Production work still required
+Authentication/onboarding, real AI endpoint and usage metering, creator portfolio uploads, campaign applications and invitations, submissions and moderation, messaging, Stripe Checkout and signed webhooks, admin role claims, tests, privacy policy and terms. Current dashboard metrics and creator cards are sample/demo content. This scaffold is not yet a production marketplace or a live AI video generator.
+
+## Repository
+https://github.com/lawalfataikola123/UGCFlow-AI

@@ -32,6 +32,6 @@ jobs:
             echo "Missing GitHub Actions secrets: SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF"
             exit 1
           fi
-          supabase functions deploy flutterwave-checkout --project-ref "$SUPABASE_PROJECT_REF"
-          supabase functions deploy flutterwave-verify --project-ref "$SUPABASE_PROJECT_REF"
-          supabase functions deploy flutterwave-webhook --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+          supabase functions deploy flutterwave-checkout --project-ref "$SUPABASE_PROJECT_REF" --yes
+          supabase functions deploy flutterwave-verify --project-ref "$SUPABASE_PROJECT_REF" --yes
+          supabase functions deploy flutterwave-webhook --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes

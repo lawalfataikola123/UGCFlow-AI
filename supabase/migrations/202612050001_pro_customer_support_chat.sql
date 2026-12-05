@@ -108,3 +108,45 @@ begin
     end if;
   end if;
 end $$;
+
+-- Prevent authenticated users from assigning themselves the admin role.
+create or replace function public.protect_profile_role()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if auth.uid() is not null then
+    if tg_op = 'INSERT' and new.role = 'admin' then
+      raise exception 'Admin role can only be assigned by a trusted administrator.';
+    end if;
+    if tg_op = 'UPDATE' and new.role is distinct from old.role then
+      raise exception 'Profile role changes require a trusted administrator.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists protect_profile_role_trigger on public.profiles;
+create trigger protect_profile_role_trigger
+before insert or update of role on public.profiles
+for each row execute function public.protect_profile_role();
+
+-- Keep conversation ordering current whenever a message is sent.
+create or replace function public.touch_support_conversation()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.support_conversations
+  set updated_at = now()
+  where id = new.conversation_id;
+  return new;
+end;
+$$;
+drop trigger if exists touch_support_conversation_trigger on public.support_messages;
+create trigger touch_support_conversation_trigger
+after insert on public.support_messages
+for each row execute function public.touch_support_conversation();

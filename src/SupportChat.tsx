@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Headphones, MessageCircle, Plus, Send, ShieldCheck } from 'lucide-react';
 
@@ -6,7 +6,7 @@ type Conversation = { id: string; customer_id: string; subject: string; status: 
 type SupportMessage = { id: string; conversation_id: string; sender_id: string; body: string; created_at: string };
 
 export default function SupportChat({ supabase, userId, notify }: { supabase: SupabaseClient; userId: string; notify: (message: string) => void }) {
-  const [role, setRole] = useState('brand');
+  const notifyRef = useRef(notify);\n  useEffect(() => { notifyRef.current = notify; }, [notify]);\n  const [role, setRole] = useState('brand');
   const [pro, setPro] = useState(false);
   const [loading, setLoading] = useState(true);
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -20,11 +20,11 @@ export default function SupportChat({ supabase, userId, notify }: { supabase: Su
 
   const loadConversations = useCallback(async () => {
     const { data, error } = await supabase.from('support_conversations').select('*').order('updated_at', { ascending: false });
-    if (error) { notify(error.message.includes('support_conversations') ? 'Apply the support-chat database migration first.' : error.message); return; }
+    if (error) { notifyRef.current(error.message.includes('support_conversations') ? 'Apply the support-chat database migration first.' : error.message); return; }
     const rows = (data || []) as Conversation[];
     setConversations(rows);
     setActiveId(current => current && rows.some(row => row.id === current) ? current : rows[0]?.id || '');
-  }, [supabase, notify]);
+  }, [supabase]);
 
   useEffect(() => {
     let alive = true;
@@ -47,7 +47,7 @@ export default function SupportChat({ supabase, userId, notify }: { supabase: Su
     if (!activeId) { setMessages([]); return; }
     let alive = true;
     supabase.from('support_messages').select('*').eq('conversation_id', activeId).order('created_at', { ascending: true })
-      .then(({ data, error }) => { if (alive) { if (error) notify(error.message); else setMessages((data || []) as SupportMessage[]); } });
+      .then(({ data, error }) => { if (alive) { if (error) notifyRef.current(error.message); else setMessages((data || []) as SupportMessage[]); } });
     const channel = supabase.channel('support-messages-' + activeId)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'support_messages', filter: 'conversation_id=eq.' + activeId }, payload => {
         if (payload.eventType === 'INSERT') {
@@ -56,7 +56,7 @@ export default function SupportChat({ supabase, userId, notify }: { supabase: Su
         }
       }).subscribe();
     return () => { alive = false; supabase.removeChannel(channel); };
-  }, [supabase, activeId, notify]);
+  }, [supabase, activeId]);
 
   useEffect(() => {
     const channel = supabase.channel('support-conversation-list-' + userId)
@@ -70,7 +70,7 @@ export default function SupportChat({ supabase, userId, notify }: { supabase: Su
     setStarting(true);
     const { data, error } = await supabase.from('support_conversations').insert({ customer_id: userId, subject: subject.trim() || 'Customer support' }).select('*').single();
     setStarting(false);
-    if (error) { notify(error.message); return; }
+    if (error) { notifyRef.current(error.message); return; }
     const row = data as Conversation;
     setConversations(current => [row, ...current]);
     setActiveId(row.id);
@@ -80,7 +80,7 @@ export default function SupportChat({ supabase, userId, notify }: { supabase: Su
     if (!body || !active || active.status !== 'open') return;
     setDraft('');
     const { error } = await supabase.from('support_messages').insert({ conversation_id: active.id, sender_id: userId, body });
-    if (error) { setDraft(body); notify(error.message); return; }
+    if (error) { setDraft(body); notifyRef.current(error.message); return; }
     await supabase.from('support_conversations').update({ updated_at: new Date().toISOString() }).eq('id', active.id);
   }
 

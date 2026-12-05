@@ -7,7 +7,8 @@ type SupportMessage = { id: string; conversation_id: string; sender_id: string; 
 
 export default function SupportChat({ supabase, userId, notify }: { supabase: SupabaseClient; userId: string; notify: (message: string) => void }) {
   const notifyRef = useRef(notify);
-  useEffect(() => { notifyRef.current = notify; }, [notify]);\n  const [role, setRole] = useState('brand');
+  useEffect(() => { notifyRef.current = notify; }, [notify]);
+  const [role, setRole] = useState('brand');
   const [pro, setPro] = useState(false);
   const [loading, setLoading] = useState(true);
   const [conversations, setConversations] = useState<Conversation[]>([]);

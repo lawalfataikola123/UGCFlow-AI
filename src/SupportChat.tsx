@@ -38,7 +38,7 @@ export default function SupportChat({ supabase, userId, notify }: { supabase: Su
       if (!alive) return;
       setRole(profile?.role || 'brand');
       const current = subscription as any;
-      setPro(!!current && current.status === 'active' && ['monthly','lifetime'].includes(current.plan) && (!current.current_period_end || new Date(current.current_period_end).getTime() > Date.now()));
+      setPro(!!current && current.status === 'active' && ['pro_monthly','pro_lifetime'].includes(current.plan) && (!current.current_period_end || new Date(current.current_period_end).getTime() > Date.now()));
       await loadConversations();
       if (alive) setLoading(false);
     })();

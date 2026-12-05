@@ -49,9 +49,27 @@ export async function applyVerifiedPayment(tx: Record<string, any>) {
   const txRef = String(tx.tx_ref ?? "");
   if (!txRef || tx.status !== "successful") throw new Error("Payment is not successful.");
   const { data: payment, error: findError } = await db.from("payments").select("*").eq("provider_reference", txRef).maybeSingle();
-  if (findError || !payment) throw new Error("No matching pending payment was found.");
+  if (findError) throw new Error("Could not load the payment order: " + findError.message);
+  if (!payment) throw new Error("No matching payment order was found.");
+  if (payment.provider !== "flutterwave") throw new Error("Payment provider does not match this order.");
   if (String(tx.currency).toUpperCase() !== String(payment.currency).toUpperCase()
-      || Number(tx.amount) < Number(payment.amount)) throw new Error("Verified payment amount or currency does not match the order.");
+      || !Number.isFinite(Number(tx.amount))
+      || Number(tx.amount) < Number(payment.amount)) {
+    throw new Error("Verified payment amount or currency does not match the order.");
+  }
+  const metadataUserId = tx.meta?.user_id;
+  if (metadataUserId && String(metadataUserId) !== String(payment.user_id)) {
+    throw new Error("The verified transaction belongs to a different account.");
+  }
+  const expectedPlan = payment.plan === "pro_lifetime" ? "lifetime" : "monthly";
+  const metadataPlan = tx.meta?.plan;
+  if (metadataPlan && String(metadataPlan) !== expectedPlan) {
+    throw new Error("The verified transaction plan does not match this order.");
+  }
+  if (payment.status === "successful" &&
+      String(payment.flutterwave_transaction_id ?? "") === String(tx.id)) {
+    return payment;
+  }
 
   const isLifetime = payment.plan === "pro_lifetime";
   const { error: updateError } = await db.from("payments").update({

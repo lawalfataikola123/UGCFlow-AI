@@ -35,3 +35,4 @@ jobs:
           supabase functions deploy flutterwave-checkout --project-ref "$SUPABASE_PROJECT_REF" --yes
           supabase functions deploy flutterwave-verify --project-ref "$SUPABASE_PROJECT_REF" --yes
           supabase functions deploy flutterwave-webhook --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
+          supabase functions deploy grant-owner-pro --project-ref "$SUPABASE_PROJECT_REF" --yes

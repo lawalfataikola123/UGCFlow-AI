@@ -82,7 +82,6 @@ export default function SupportChat({ supabase, userId, notify }: { supabase: Su
     setDraft('');
     const { error } = await supabase.from('support_messages').insert({ conversation_id: active.id, sender_id: userId, body });
     if (error) { setDraft(body); notifyRef.current(error.message); return; }
-    await supabase.from('support_conversations').update({ updated_at: new Date().toISOString() }).eq('id', active.id);
   }
 
   if (loading) return <section className="panel empty"><Headphones/><p>Loading support chat…</p></section>;

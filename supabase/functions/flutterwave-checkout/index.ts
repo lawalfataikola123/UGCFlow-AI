@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
       tx_ref: txRef,
       amount,
       currency,
-      redirect_url: `${appUrl.replace(/\/$/, "")}/payment/callback`,
+      redirect_url: `${appUrl.replace(/\/$/, "")}/?payment=callback`,
       customer: { email: user.email, name: user.user_metadata?.full_name ?? user.email },
       customizations: {
         title: plan === "monthly" ? "UGCFlow AI Pro Monthly" : "UGCFlow AI Pro Lifetime",

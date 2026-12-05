@@ -66,10 +66,6 @@ export async function applyVerifiedPayment(tx: Record<string, any>) {
   if (metadataPlan && String(metadataPlan) !== expectedPlan) {
     throw new Error("The verified transaction plan does not match this order.");
   }
-  if (payment.status === "successful" &&
-      String(payment.flutterwave_transaction_id ?? "") === String(tx.id)) {
-    return payment;
-  }
 
   const isLifetime = payment.plan === "pro_lifetime";
   const { error: updateError } = await db.from("payments").update({

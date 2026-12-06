@@ -45,6 +45,9 @@ Deno.serve(async (req) => {
     const platform = String(input.platform ?? "TikTok").trim().slice(0, 80);
     const goal = String(input.goal ?? "Product launch").trim().slice(0, 100);
     const tone = String(input.tone ?? "Authentic & relatable").trim().slice(0, 100);
+    const requestedTemplate = String(input.template ?? "Product demo").trim();
+    const allowedTemplates = ["Product demo", "Problem → solution", "Unboxing & first impression", "Storytime & personal angle", "Founder / brand story", "Trend-led concept", "Feature spotlight", "Offer & direct response"];
+    const template = allowedTemplates.includes(requestedTemplate) ? requestedTemplate : "Product demo";
     if (product.length < 8) return reply({ error: "Add a little more detail about the product (at least 8 characters)." }, 400);
 
     const system = "You are a senior UGC creative strategist. Create specific, shootable creator content. Never invent product ingredients, certifications, performance results, testimonials, prices, discounts, or guarantees. If a claim is not in the brief, phrase it as something the creator should demonstrate or verify, not as a fact. Avoid generic hype and fake personal experience.";
@@ -54,6 +57,9 @@ Product / brand: ${product}
 Platform: ${platform}
 Campaign goal: ${goal}
 Creative tone: ${tone}
+Selected UGC template: ${template}
+
+Build the script around the selected template. Make the format unmistakable: for Problem → solution, open with a relatable problem and show the product as a possible solution without unsupported claims; for Unboxing & first impression, use package reveal and honest first-look reactions without pretending the creator has used it before; for Storytime & personal angle, use a natural narrative and do not invent personal experience; for Founder / brand story, tell the brand purpose using only facts in the brief; for Trend-led concept, use a simple adaptable trend format without relying on copyrighted audio; for Feature spotlight, focus on the strongest supplied feature and show it in action; for Offer & direct response, lead with the supplied offer and a clear CTA, but never invent a discount or price. For Product demo, use a clear show-and-tell structure.
 
 Return plain text with these sections:
 1. CONCEPT (one sentence)

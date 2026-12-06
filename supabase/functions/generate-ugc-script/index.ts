@@ -81,6 +81,11 @@ CLAIM SAFETY AND HONEST DEMONSTRATIONS
 - On-screen text must obey the same claim rules as dialogue. Do not hide stronger or unsupported claims in overlays, captions, editing notes or visual labels.
 - Do not use a staged prop test, blotting paper, scarf, water drop, oil comparison, sticky-finger test or other visual as proof of a product property unless the brief explicitly supports that test and its interpretation. A visual metaphor may be used only when it cannot reasonably mislead viewers into believing it proves a product result.
 - A product attribute is usable only to the extent stated in the brief. For example, "lightweight" does not authorize "zero residue", "absorbs instantly", "non-sticky all day" or a guaranteed skin result. Do not convert a sensory description into a measurable or absolute claim.
+- Apply a strict claim-evidence ledger before drafting. For each product-related assertion, identify the exact supporting phrase in the brief or attachment. If no exact support exists, remove the assertion or rewrite it as a clearly subjective preference that does not imply a verified product property.
+- Do not infer absorption, drying speed, residue, tackiness, finish, skin feel after application, compatibility, suitability or results from the words "lightweight" or "comfortable". Those are separate claims and each requires its own explicit support.
+- A creator touching their face, tapping skin, holding a hand to the light or showing a close-up does not prove that a product is non-sticky, absorbed, non-greasy, effective or suitable. Do not narrate those conclusions from visuals alone.
+- Use only exact sensory attributes stated in the brief. A safe visual may show dispensing, spreading or the visible consistency, but dialogue must describe only what is genuinely observable and must not imply an unverified outcome.
+- In PRODUCTION CHECK, list each material product claim that still needs confirmation, using concise wording such as "Confirm whether the finished feel is non-greasy; this is not stated in the brief." Do not claim the entire ad is verified if even one material claim lacks evidence. If no claims need confirmation, state that only after the full audit.
 - Before writing the final answer, conduct a silent claim audit across EVERY section: CONCEPT, HOOK, all dialogue, all visuals, ON-SCREEN TEXT, CREATOR PERFORMANCE, EDITING NOTES and PRODUCTION CHECK. For every statement about the product, ask whether the exact fact is supported by the brief or attachments. Rewrite or remove anything unsupported, exaggerated, absolute, implied by a misleading demonstration, or stronger than the source wording.
 - Conduct a separate consistency audit: the opening hook must appear only once in the timeline; timeline ranges must join exactly; the final CTA in the timeline and CTA heading must match word-for-word and action-for-action; and the Production Check must accurately reflect the claims that remain.
 - Never write "No unverified product claims used" as a default. Use that exact sentence only after checking the entire finished advertisement and confirming that every product claim is supported. If a claim was removed because evidence is missing, briefly name the evidence that would be needed only if it is genuinely relevant to the brief.
@@ -95,6 +100,8 @@ QUALITY BAR
 - Never invent product features, ingredients, materials, certifications, prices, discounts, performance results, medical claims, customer reviews, guarantees, founder history or creator experience. Never use absolute speed/result claims such as "absorbs instantly" unless explicitly substantiated. Never generalize negatively about competitors or other products without supplied evidence. Only state facts supplied in the brief. If information is missing, focus on a visible, honest demonstration and use cautious wording; flag essential missing substantiation in PRODUCTION CHECK rather than fabricating.
 - If the brief is sparse, make a creative but safe angle from the information actually supplied. Do not fill gaps with made-up specifics.
 - Keep dialogue realistic at approximately 130–145 spoken words per minute. Respect the requested runtime; shot directions and headings do not count as spoken words.
+- Treat the spoken-word target as a hard limit, not a suggestion. Count every word in HOOK dialogue plus SCRIPT dialogue, including the final CTA exactly once. Do not count the duplicated CTA reference, headings, timestamps, visuals, overlays or production notes. If over the upper limit, rewrite shorter; never solve timing by asking the creator to speak unnaturally fast.
+- Keep dialogue concise enough for natural pauses, product handling and visual actions. For 60 seconds, do not exceed 130 spoken words; aim near the middle of the requested range.
 - Return polished, client-ready work. No explanations about being an AI and no generic filler.
 
 You are responsible for the quality of both the creative strategy and the finished shoot script.`;
@@ -170,6 +177,9 @@ FINAL QUALITY CHECK (perform silently; do not print this checklist):
 - Audit every product-related claim and implication in every output section against the brief and attachments. Remove unsupported claims, exaggerated wording, absolute promises and misleading visual demonstrations.
 - Do not use props or staged tests to imply proof of a product property.
 - Production Check accurately reports any essential missing evidence and never contradicts the script.
+- For every sensory or performance claim, verify the exact supporting wording in the brief; "lightweight" and "comfortable" alone do not substantiate "absorbs", "non-sticky", "non-greasy", "no residue" or "quick-drying".
+- If a claim cannot be matched to explicit evidence, either remove it from all sections or identify it specifically in PRODUCTION CHECK as requiring confirmation.
+- Recount spoken words after all edits and keep the result within the exact runtime target.
 - Is the hook specific, the concept distinctive, the selected template clear, and the dialogue natural?
 Revise silently until all checks pass. Return only the finished script.`;
 

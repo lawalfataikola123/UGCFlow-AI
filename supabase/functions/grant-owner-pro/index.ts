@@ -30,7 +30,19 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Could not activate owner membership. Please try again later." }, 500);
     }
 
-    return json({ success: true, plan: "pro_lifetime", email: OWNER_EMAIL });
+    const { data: profile, error: profileError } = await db
+      .from("profiles")
+      .update({ role: "admin" })
+      .eq("id", user.id)
+      .select("id")
+      .maybeSingle();
+
+    if (profileError || !profile) {
+      console.error("Owner admin setup failed:", profileError?.message ?? "Profile not found");
+      return json({ error: "Pro is active, but support inbox access could not be enabled." }, 500);
+    }
+
+    return json({ success: true, plan: "pro_lifetime", role: "admin", email: OWNER_EMAIL });
   } catch (error) {
     console.error("Owner Pro grant error:", error);
     return json({ error: "Owner membership activation failed." }, 500);

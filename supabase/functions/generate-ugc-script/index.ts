@@ -17,6 +17,33 @@ function reply(body: unknown, status = 200) {
   });
 }
 
+
+function findUnsupportedClaims(script: string, brief: string): string[] {
+  const productionIndex = script.search(/(?:^|\\n)\\s*PRODUCTION CHECK\\s*(?:\\n|$)/i);
+  const affirmative = (productionIndex >= 0 ? script.slice(0, productionIndex) : script).toLowerCase();
+  const evidence = brief.toLowerCase();
+  const rules: Array<{ label: string; output: RegExp; evidence: RegExp }> = [
+    { label: "non-greasy / greasy finish", output: /\\b(?:non[- ]?greasy|greaseless|greasy\\s+(?:finish|feel|residue))\\b/i, evidence: /\\b(?:non[- ]?greasy|greaseless|not greasy|greasy\\s+(?:finish|feel|residue))\\b/i },
+    { label: "non-sticky / tack-free feel", output: /\\b(?:non[- ]?sticky|not sticky|tack[- ]?free|sticky[- ]?free|no tackiness)\\b/i, evidence: /\\b(?:non[- ]?sticky|not sticky|tack[- ]?free|sticky[- ]?free|no tackiness)\\b/i },
+    { label: "comfort / skin feel", output: /\\b(?:feels? comfortable|comfortable on (?:the )?skin|comforting feel|gentle on (?:the )?skin)\\b/i, evidence: /\\b(?:feels? comfortable|comfortable on (?:the )?skin|comforting feel|gentle on (?:the )?skin)\\b/i },
+    { label: "lightweight formula or feel", output: /\\blightweight\\b/i, evidence: /\\blightweight\\b/i },
+    { label: "fast absorption or drying", output: /\\b(?:fast[- ]?absorbing|quickly absorbs?|absorbs? (?:quickly|fast|instantly)|quick[- ]?drying|dries? quickly|instant absorption)\\b/i, evidence: /\\b(?:fast[- ]?absorbing|quickly absorbs?|absorbs? (?:quickly|fast|instantly)|quick[- ]?drying|dries? quickly|instant absorption)\\b/i },
+    { label: "smoothness or smoother skin", output: /\\b(?:smoother|smooth(?:ing)? (?:skin|complexion|texture)|improves? skin texture)\\b/i, evidence: /\\b(?:smoother|smooth(?:ing)? (?:skin|complexion|texture)|improves? skin texture)\\b/i },
+    { label: "brightening / brighter complexion", output: /\\b(?:brighten(?:s|ing)?|brighter[- ]looking|radiant(?:-looking)? complexion)\\b/i, evidence: /\\b(?:brighten(?:s|ing)?|brighter[- ]looking|radiant(?:-looking)? complexion)\\b/i },
+    { label: "dullness or uneven skin tone results", output: /\\b(?:dull(?:ness)?|uneven[- ]looking skin tone|uneven skin tone|dark spots|hyperpigmentation)\\b/i, evidence: /\\b(?:dull(?:ness)?|uneven[- ]looking skin tone|uneven skin tone|dark spots|hyperpigmentation)\\b/i },
+    { label: "hydration or moisturising effect", output: /\\b(?:hydrat(?:es?|ing|ed)|moisturi[sz](?:es?|ing|ed)|locks? in moisture)\\b/i, evidence: /\\b(?:hydrat(?:es?|ing|ed)|moisturi[sz](?:es?|ing|ed)|locks? in moisture)\\b/i },
+    { label: "suitability or skin safety", output: /\\b(?:for all skin types|suitable for sensitive skin|safe for sensitive skin|dermatologist[- ]tested|hypoallergenic)\\b/i, evidence: /\\b(?:for all skin types|suitable for sensitive skin|safe for sensitive skin|dermatologist[- ]tested|hypoallergenic)\\b/i },
+    { label: "fragrance / scent attribute", output: /\\b(?:fragrance[- ]free|unscented|no fragrance|no scent)\\b/i, evidence: /\\b(?:fragrance[- ]free|unscented|no fragrance|no scent)\\b/i },
+    { label: "unverified liquid or cream appearance", output: /\\b(?:clear|transparent|watery|runny|thick cream|creamy texture|thin liquid)\\b/i, evidence: /\\b(?:clear|transparent|watery|runny|thick cream|creamy texture|thin liquid)\\b/i },
+  ];
+  const violations = rules.filter((rule) => rule.output.test(affirmative) && !rule.evidence.test(evidence)).map((rule) => rule.label);
+  if (/\\b(?:most|many|other|traditional|regular)\\s+(?:serums?|products?|skincare|brands?)\\b.{0,100}\\b(?:greasy|heavy|sticky|do not work|don't work)\\b/i.test(affirmative)
+      && !/\\b(?:most|many|other|traditional|regular)\\s+(?:serums?|products?|skincare|brands?)\\b.{0,100}\\b(?:greasy|heavy|sticky|do not work|don't work)\\b/i.test(evidence)) {
+    violations.push("unsupported comparison with other skincare products");
+  }
+  return [...new Set(violations)];
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405);
@@ -296,12 +323,51 @@ MANDATORY FINAL REPAIRS:
     const auditedContent = (auditedCandidate?.content?.parts || [])
       .filter((part: any) => typeof part.text === "string")
       .map((part: any) => part.text)
-      .join("\\n")
+      .join("\n")
       .trim();
     if (auditedCandidate?.finishReason === "MAX_TOKENS" || !auditedContent) {
       return reply({ error: "The final claims and timeline review was incomplete. Please try generating the script again." }, 502);
     }
-    return reply({ content: auditedContent, qualityChecked: true });
+
+    const violations = findUnsupportedClaims(auditedContent, product);
+    if (violations.length) {
+      const repairPrompt = `Repair this complete UGC advertisement. The supplied product brief is the ONLY evidence. Remove the following unsupported claims completely from dialogue, visuals, overlays, creator notes and editing notes: ${violations.join("; ")}.
+Do not merely soften them with "helps", "may", "designed to" or "with consistent use". Do not ask for confirmation of claims you have removed. Replace unsupported visuals with neutral, filmable product shots. Keep the requested runtime, complete timeline, hook once, final CTA and matching CTA reference. Keep every remaining product assertion explicitly supported by the brief. Return only the complete corrected script.
+
+PRODUCT BRIEF:
+${product}
+
+DRAFT:
+${auditedContent}`;
+      const repairResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+        method: "POST",
+        headers: { "x-goog-api-key": geminiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: "You are a strict claims-compliance repair editor. Unsupported claims must be removed, not rephrased. Never invent product facts." }] },
+          contents: [{ role: "user", parts: [{ text: repairPrompt }] }],
+          generationConfig: { temperature: 0.1, topP: 0.7, maxOutputTokens: 8192 },
+        }),
+      });
+      if (!repairResponse.ok) {
+        return reply({ error: "The script failed its final evidence check. Please try again; an unchecked script was blocked." }, 502);
+      }
+      const repaired = await repairResponse.json();
+      const repairedCandidate = repaired?.candidates?.[0];
+      const repairedContent = (repairedCandidate?.content?.parts || [])
+        .filter((part: any) => typeof part.text === "string")
+        .map((part: any) => part.text)
+        .join("\n")
+        .trim();
+      if (repairedCandidate?.finishReason === "MAX_TOKENS" || !repairedContent) {
+        return reply({ error: "The script could not pass its final evidence check. Please try again." }, 502);
+      }
+      const remaining = findUnsupportedClaims(repairedContent, product);
+      if (remaining.length) {
+        return reply({ error: "The AI included product claims that are not supported by your brief (" + remaining.join(", ") + "). The script was blocked rather than showing you unverified advertising claims. Add evidence for those claims or generate again." }, 422);
+      }
+      return reply({ content: repairedContent, qualityChecked: true, evidenceChecked: true });
+    }
+    return reply({ content: auditedContent, qualityChecked: true, evidenceChecked: true });
   } catch (error) {
     return reply({ error: error instanceof Error ? error.message : "Script generation failed." }, 500);
   }

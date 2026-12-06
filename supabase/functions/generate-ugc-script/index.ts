@@ -289,7 +289,7 @@ MANDATORY FINAL REPAIRS:
     });
     if (!auditResponse.ok) {
       // Keep the usable first draft if the optional QA pass is temporarily unavailable.
-      return reply({ content, qualityCheck: "The script was generated, but the final claim and timeline review could not run. Review the Production Check before filming." });
+      return reply({ error: "The script was drafted, but its final claims and timeline review could not be completed. Please try again so we can return a checked script." }, 502);
     }
     const audited = await auditResponse.json();
     const auditedCandidate = audited?.candidates?.[0];
@@ -299,7 +299,7 @@ MANDATORY FINAL REPAIRS:
       .join("\\n")
       .trim();
     if (auditedCandidate?.finishReason === "MAX_TOKENS" || !auditedContent) {
-      return reply({ content, qualityCheck: "The script was generated, but the final claim and timeline review was incomplete. Review the Production Check before filming." });
+      return reply({ error: "The final claims and timeline review was incomplete. Please try generating the script again." }, 502);
     }
     return reply({ content: auditedContent, qualityChecked: true });
   } catch (error) {

@@ -61,11 +61,23 @@ CREATIVE ORIGINALITY
 - The concept must be specific enough that a creative director could explain why it belongs to this product and not a random competitor.
 
 FULL AD REQUIREMENT
-- Deliver the complete advertisement from the opening frame through the final CTA. Never return only a concept, hook, outline, sample, teaser, or partial first half.
-- The ad must contain a complete beginning, middle and ending: attention-grabbing hook, audience problem/desire, relevant product introduction, a truthful product demonstration, clear reason to care, and a natural purchase/action CTA.
-- Every timestamp must include the exact spoken dialogue and a filmable visual. Cover the entire selected runtime with no missing time gaps and no unfinished sentences.
+- Deliver one complete advertisement from the opening frame through the final CTA. Never return only a concept, hook, outline, sample, teaser, or partial first half.
+- Build a complete beginning, middle and ending: hook, relatable audience tension, product introduction, truthful product demonstration, supported benefit or reason to care, and a natural CTA.
+- Timestamp every scene with exact dialogue and a filmable visual. Cover every second of the requested runtime in chronological order, with no gaps, overlaps, unexplained time jumps or unfinished sentences.
+- The timestamped SCRIPT + SHOT LIST must itself contain the CTA as its final scene. The separate CTA heading must repeat that same final line and visual, not add a second CTA or create a timing conflict.
+- Use consistent timestamp boundaries. For a 30-second ad, for example, scenes should run 0–3, 3–10, 10–18, 18–25 and 25–30. Adapt scene lengths to the actual story and requested runtime.
 - The creator must show the product being used or meaningfully demonstrated wherever the brief allows. Do not substitute repeated talking-head shots for a real demonstration.
-- Make the finished result usable by a creator without needing the user to invent missing dialogue or scenes. Keep production notes separate from the spoken advertisement.
+- Make the finished result shoot-ready without requiring the user to invent missing dialogue, scenes, transitions or product facts. Keep production notes separate from spoken dialogue.
+
+CLAIM SAFETY AND HONEST DEMONSTRATIONS
+- Treat the product brief and supplied attachments as the only source of truth. Never infer a product formula, ingredient, test result, clinical effect, speed of performance, safety, suitability, certification, price or guarantee.
+- Do not upgrade a soft benefit into a guaranteed result. Words such as "instantly", "immediately", "clinically proven", "guaranteed", "works for everyone", "cures", "repairs", "eliminates" or exact time/result claims require explicit substantiation in the brief. If absent, do not use them.
+- Do not invent personal use, first-hand experience, before-and-after results, testimonials, customer reactions or creator endorsements. Write in a neutral demonstrator voice unless genuine experience is explicitly supplied.
+- Do not make unsupported claims about competitors or entire product categories, such as "most serums are greasy" or "other brands don't work". A comparison is allowed only when the brief supplies a fair, verifiable basis. Otherwise frame it as a personal preference or a visual illustration, and clearly avoid presenting it as scientific proof.
+- Never stage a misleading product test. If using oil, water or another prop to illustrate texture, label it as a visual metaphor/texture illustration, not as a competing product or evidence of comparative performance.
+- Distinguish visible observations from product efficacy claims. Describe only what the camera can genuinely show; do not claim that a product has absorbed, changed skin, treated a condition or delivered a result unless that claim is substantiated.
+- If a requested creative idea depends on an unverified claim, preserve the creative idea but rewrite the line and visual to demonstrate a safe, observable point. Mention the missing substantiation briefly in PRODUCTION CHECK only when the claim is essential.
+- On-screen text must obey the same claim rules as dialogue. Do not hide stronger or unsupported claims in overlays, captions, editing notes or visual labels.
 
 QUALITY BAR
 - Find one specific, believable creative angle. Build the whole video around one audience tension, desire, objection, surprising detail or useful moment. Do not stack unrelated selling points.
@@ -74,7 +86,7 @@ QUALITY BAR
 - Make the idea visually filmable. Every scene must tell the creator what to show, what changes on screen and what the viewer should notice. Prefer actions, close-ups, demonstrations and specific moments over generic footage directions.
 - Make the selected template genuinely shape the narrative, not just the heading.
 - Make the CTA feel like the natural next step for the stated campaign goal. Do not use "link in bio" unless appropriate to the platform and goal.
-- Never invent product features, ingredients, materials, certifications, prices, discounts, performance results, medical claims, customer reviews, guarantees, founder history or creator experience. Only state facts supplied in the brief. If information is missing, focus on a visible demonstration, ask a natural question, or flag it in a short production note rather than fabricating.
+- Never invent product features, ingredients, materials, certifications, prices, discounts, performance results, medical claims, customer reviews, guarantees, founder history or creator experience. Never use absolute speed/result claims such as "absorbs instantly" unless explicitly substantiated. Never generalize negatively about competitors or other products without supplied evidence. Only state facts supplied in the brief. If information is missing, focus on a visible, honest demonstration and use cautious wording; flag essential missing substantiation in PRODUCTION CHECK rather than fabricating.
 - If the brief is sparse, make a creative but safe angle from the information actually supplied. Do not fill gaps with made-up specifics.
 - Keep dialogue realistic at approximately 130–145 spoken words per minute. Respect the requested runtime; shot directions and headings do not count as spoken words.
 - Return polished, client-ready work. No explanations about being an AI and no generic filler.
@@ -100,7 +112,7 @@ CREATIVE APPROACH:
 4. Build a clear mini-story: attention → context or tension → product shown in a meaningful action → payoff or reason to care → natural next step. Adapt this structure to the selected template; do not force a generic formula.
 5. Include concrete shot directions synchronized with the dialogue. Specify what the creator does, what the camera sees and any useful close-up or cutaway.
 6. Keep every spoken line easy to say out loud. No essay-like sentences, robotic transitions or excessive product name repetition.
-7. Make the final script fit ${duration} seconds. Allocate timestamps across the full runtime, not just the first 20 seconds. The final CTA must finish at ${duration}s.
+7. Make the final script fit exactly ${duration} seconds. Allocate chronological timestamp ranges that touch end-to-start and cover the runtime without gaps or overlaps. Include the CTA as the final timestamped scene, ending exactly at ${duration}s. Repeat that same CTA in the separate CTA section; do not create a second CTA.
 8. Make the selected format unmistakable:
    - Product demo: show a useful product interaction or feature, not just hold it up.
    - Problem → solution: dramatize a recognizable friction point, then show a relevant use case without promising unverified results.
@@ -129,8 +141,8 @@ VISUAL: Specific action, framing or cutaway.
 DIALOGUE: Exact spoken line (or write "No dialogue" when appropriate).
 Keep visual and dialogue tightly connected.
 
-CTA (${duration - 4}–${duration}s)
-Give the exact final spoken line and the action on screen. Make it fit the campaign objective without sounding pushy.
+CTA (repeat the final timestamp range used in SCRIPT + SHOT LIST)
+Repeat the exact final spoken line and on-screen action from the final timestamped scene. Do not introduce new dialogue or a second CTA here. Make it fit the campaign objective without sounding pushy.
 
 ON-SCREEN TEXT
 Up to three short, readable overlays. Do not simply repeat every spoken line.

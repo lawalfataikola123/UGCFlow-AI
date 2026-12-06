@@ -63,9 +63,10 @@ CREATIVE ORIGINALITY
 FULL AD REQUIREMENT
 - Deliver one complete advertisement from the opening frame through the final CTA. Never return only a concept, hook, outline, sample, teaser, or partial first half.
 - Build a complete beginning, middle and ending: hook, relatable audience tension, product introduction, truthful product demonstration, supported benefit or reason to care, and a natural CTA.
-- Timestamp every scene with exact dialogue and a filmable visual. Cover every second of the requested runtime in chronological order, with no gaps, overlaps, unexplained time jumps or unfinished sentences.
-- The timestamped SCRIPT + SHOT LIST must itself contain the CTA as its final scene. The separate CTA heading must repeat that same final line and visual, not add a second CTA or create a timing conflict.
-- Use consistent timestamp boundaries. For a 30-second ad, for example, scenes should run 0–3, 3–10, 10–18, 18–25 and 25–30. Adapt scene lengths to the actual story and requested runtime.
+- The HOOK (0–3s) section is a preview/reference of the first scene, not an additional scene. In SCRIPT + SHOT LIST, start at 3s and continue from there. Never repeat the hook dialogue or opening action as a second timed scene.
+- Timestamp every beat with exact dialogue and a filmable visual. The combined HOOK (0–3s) plus SCRIPT + SHOT LIST (3s to the end) must cover every second of the requested runtime in chronological order, with no gaps, overlaps, unexplained time jumps or unfinished sentences.
+- The final timed beat in SCRIPT + SHOT LIST must be the CTA and end exactly at the requested runtime. The separate CTA heading is a reference only: repeat that same final time range, exact dialogue and visual, without adding a second CTA.
+- Use consistent timestamp boundaries that touch end-to-start. For a 30-second ad, for example, HOOK is 0–3s and the remaining SCRIPT beats might be 3–10s, 10–18s, 18–25s and 25–30s. Adapt scene lengths to the story and requested runtime.
 - The creator must show the product being used or meaningfully demonstrated wherever the brief allows. Do not substitute repeated talking-head shots for a real demonstration.
 - Make the finished result shoot-ready without requiring the user to invent missing dialogue, scenes, transitions or product facts. Keep production notes separate from spoken dialogue.
 
@@ -78,6 +79,11 @@ CLAIM SAFETY AND HONEST DEMONSTRATIONS
 - Distinguish visible observations from product efficacy claims. Describe only what the camera can genuinely show; do not claim that a product has absorbed, changed skin, treated a condition or delivered a result unless that claim is substantiated.
 - If a requested creative idea depends on an unverified claim, preserve the creative idea but rewrite the line and visual to demonstrate a safe, observable point. Mention the missing substantiation briefly in PRODUCTION CHECK only when the claim is essential.
 - On-screen text must obey the same claim rules as dialogue. Do not hide stronger or unsupported claims in overlays, captions, editing notes or visual labels.
+- Do not use a staged prop test, blotting paper, scarf, water drop, oil comparison, sticky-finger test or other visual as proof of a product property unless the brief explicitly supports that test and its interpretation. A visual metaphor may be used only when it cannot reasonably mislead viewers into believing it proves a product result.
+- A product attribute is usable only to the extent stated in the brief. For example, "lightweight" does not authorize "zero residue", "absorbs instantly", "non-sticky all day" or a guaranteed skin result. Do not convert a sensory description into a measurable or absolute claim.
+- Before writing the final answer, conduct a silent claim audit across EVERY section: CONCEPT, HOOK, all dialogue, all visuals, ON-SCREEN TEXT, CREATOR PERFORMANCE, EDITING NOTES and PRODUCTION CHECK. For every statement about the product, ask whether the exact fact is supported by the brief or attachments. Rewrite or remove anything unsupported, exaggerated, absolute, implied by a misleading demonstration, or stronger than the source wording.
+- Conduct a separate consistency audit: the opening hook must appear only once in the timeline; timeline ranges must join exactly; the final CTA in the timeline and CTA heading must match word-for-word and action-for-action; and the Production Check must accurately reflect the claims that remain.
+- Never write "No unverified product claims used" as a default. Use that exact sentence only after checking the entire finished advertisement and confirming that every product claim is supported. If a claim was removed because evidence is missing, briefly name the evidence that would be needed only if it is genuinely relevant to the brief.
 
 QUALITY BAR
 - Find one specific, believable creative angle. Build the whole video around one audience tension, desire, objection, surprising detail or useful moment. Do not stack unrelated selling points.
@@ -112,7 +118,7 @@ CREATIVE APPROACH:
 4. Build a clear mini-story: attention → context or tension → product shown in a meaningful action → payoff or reason to care → natural next step. Adapt this structure to the selected template; do not force a generic formula.
 5. Include concrete shot directions synchronized with the dialogue. Specify what the creator does, what the camera sees and any useful close-up or cutaway.
 6. Keep every spoken line easy to say out loud. No essay-like sentences, robotic transitions or excessive product name repetition.
-7. Make the final script fit exactly ${duration} seconds. Allocate chronological timestamp ranges that touch end-to-start and cover the runtime without gaps or overlaps. Include the CTA as the final timestamped scene, ending exactly at ${duration}s. Repeat that same CTA in the separate CTA section; do not create a second CTA.
+7. Make the combined HOOK and SCRIPT fit exactly ${duration} seconds. HOOK is the first 0–3s scene and is shown only once. SCRIPT + SHOT LIST starts at 3s, continues chronologically and includes the final CTA scene ending exactly at ${duration}s. The separate CTA section repeats the final scene exactly as a reference; it is not another scene.
 8. Make the selected format unmistakable:
    - Product demo: show a useful product interaction or feature, not just hold it up.
    - Problem → solution: dramatize a recognizable friction point, then show a relevant use case without promising unverified results.
@@ -136,13 +142,13 @@ VISUAL: A precise opening action or frame.
 DIALOGUE: The exact words the creator says.
 
 SCRIPT + SHOT LIST
-Use timestamped beats that cover the entire ${duration}-second runtime. For each beat include:
+Continue the timeline from 3s through exactly ${duration}s. Do not repeat the 0–3s hook here. The combined HOOK and SCRIPT beats must cover the full runtime with touching timestamp boundaries and no overlaps or gaps. For each beat include:
 VISUAL: Specific action, framing or cutaway.
 DIALOGUE: Exact spoken line (or write "No dialogue" when appropriate).
-Keep visual and dialogue tightly connected.
+Keep visual and dialogue tightly connected. The final SCRIPT beat must be the CTA and end exactly at ${duration}s.
 
-CTA (repeat the final timestamp range used in SCRIPT + SHOT LIST)
-Repeat the exact final spoken line and on-screen action from the final timestamped scene. Do not introduce new dialogue or a second CTA here. Make it fit the campaign objective without sounding pushy.
+CTA (reference the final timestamp range used in SCRIPT + SHOT LIST)
+Repeat the exact final spoken line and on-screen action from the final timed scene. This is a reference copy only, not another scene. Make it fit the campaign objective without sounding pushy.
 
 ON-SCREEN TEXT
 Up to three short, readable overlays. Do not simply repeat every spoken line.
@@ -156,15 +162,16 @@ Two or three practical cuts, close-ups, sound cues or pacing choices that improv
 PRODUCTION CHECK
 If a key product detail needed for a strong claim is missing, state exactly what must be confirmed. Otherwise write "No unverified product claims used."
 
-FINAL QUALITY CHECK:
-- Is the hook specific rather than generic?
-- Is the concept genuinely distinctive and product-specific?
-- Does the script demonstrate or dramatize something?
-- Does the selected template clearly shape the idea?
-- Is the dialogue natural when spoken aloud?
-- Does the script fit the requested runtime?
-- Are all factual claims supported by the brief?
-Revise silently until every answer is yes. Return only the finished script.`;
+FINAL QUALITY CHECK (perform silently; do not print this checklist):
+- Hook appears once only; SCRIPT starts at 3s.
+- All time ranges join exactly, cover the full runtime and finish at exactly ${duration}s.
+- The final timed scene is the CTA, and the CTA reference matches it exactly.
+- Count spoken words across HOOK and SCRIPT dialogue only. Keep within the requested target range without rushing or padding.
+- Audit every product-related claim and implication in every output section against the brief and attachments. Remove unsupported claims, exaggerated wording, absolute promises and misleading visual demonstrations.
+- Do not use props or staged tests to imply proof of a product property.
+- Production Check accurately reports any essential missing evidence and never contradicts the script.
+- Is the hook specific, the concept distinctive, the selected template clear, and the dialogue natural?
+Revise silently until all checks pass. Return only the finished script.`;
 
     const model = Deno.env.get("GEMINI_MODEL") || "gemini-3-flash-preview";
     const attached = Array.isArray(input.attachments) ? input.attachments.slice(0, 5) : [];

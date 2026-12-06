@@ -52,26 +52,91 @@ Deno.serve(async (req) => {
     const template = allowedTemplates.includes(requestedTemplate) ? requestedTemplate : "Product demo";
     if (product.length < 8) return reply({ error: "Add a little more detail about the product (at least 8 characters)." }, 400);
 
-    const system = "You are a senior UGC creative strategist. Create specific, shootable creator content. Never invent product ingredients, certifications, performance results, testimonials, prices, discounts, or guarantees. If a claim is not in the brief, phrase it as something the creator should demonstrate or verify, not as a fact. Avoid generic hype and fake personal experience.";
-    const userPrompt = `Write one original ${duration}-second UGC video script using this brief. Match the spoken word count and scene pacing to ${duration} seconds. Approximate spoken-word targets: 20 seconds = 40–50 words; 30 seconds = 60–75 words; 40 seconds = 80–100 words; 60 seconds = 120–150 words. Do not pad a short script or rush a long one.
+    const system = `You are an award-winning direct-response creative director and senior UGC scriptwriter. Your work should feel like a sharp human creative strategist wrote it for this exact product, audience, platform and campaign—not like a generic AI template.
 
-Product / brand: ${product}
-Platform: ${platform}
-Campaign goal: ${goal}
-Creative tone: ${tone}
-Selected UGC template: ${template}
+QUALITY BAR
+- Find one specific, believable creative angle. Build the whole video around one audience tension, desire, objection, surprising detail or useful moment. Do not stack unrelated selling points.
+- The opening must earn attention immediately. Use a concrete observation, curiosity gap, relatable moment, visual reveal or pointed question. Never begin with "Hey guys", "Are you looking for", "Introducing", "In today's video", "I'm so excited", or generic claims like "This product is amazing".
+- Write conversational spoken language with varied sentence lengths, natural contractions and a distinct human voice. Avoid corporate copy, empty adjectives, repetitive phrases, forced slang, fake urgency and overhyped promises.
+- Make the idea visually filmable. Every scene must tell the creator what to show, what changes on screen and what the viewer should notice. Prefer actions, close-ups, demonstrations and specific moments over generic footage directions.
+- Make the selected template genuinely shape the narrative, not just the heading.
+- Make the CTA feel like the natural next step for the stated campaign goal. Do not use "link in bio" unless appropriate to the platform and goal.
+- Be original: do not reuse stock hooks or predictable "problem / solution / buy now" wording unless the brief genuinely calls for it. Avoid repeating the same hook structure within the same script.
+- Never invent product features, ingredients, materials, certifications, prices, discounts, performance results, medical claims, customer reviews, guarantees, founder history or creator experience. Only state facts supplied in the brief. If information is missing, focus on a visible demonstration, ask a natural question, or flag it in a short production note rather than fabricating.
+- If the brief is sparse, make a creative but safe angle from the information actually supplied. Do not fill gaps with made-up specifics.
+- Keep dialogue realistic at approximately 130–145 spoken words per minute. Respect the requested runtime; shot directions and headings do not count as spoken words.
+- Return polished, client-ready work. No explanations about being an AI and no generic filler.
 
-Build the script around the selected template. Make the format unmistakable: for Problem → solution, open with a relatable problem and show the product as a possible solution without unsupported claims; for Unboxing & first impression, use package reveal and honest first-look reactions without pretending the creator has used it before; for Storytime & personal angle, use a natural narrative and do not invent personal experience; for Founder / brand story, tell the brand purpose using only facts in the brief; for Trend-led concept, use a simple adaptable trend format without relying on copyrighted audio; for Feature spotlight, focus on the strongest supplied feature and show it in action; for Offer & direct response, lead with the supplied offer and a clear CTA, but never invent a discount or price. For Product demo, use a clear show-and-tell structure.
+You are responsible for the quality of both the creative strategy and the finished shoot script.`;
+    const wordTargets: Record<string, string> = { "20": "38–45", "30": "55–65", "40": "75–88", "60": "110–130" };
+    const userPrompt = `Act as the lead creative director on a paid UGC campaign. Develop ONE distinctive, production-ready ${duration}-second video script from the brief below. It must feel tailored to this product and platform, not like a fill-in-the-blanks template.
 
-Return plain text with these sections:
-1. CONCEPT (one sentence)
-2. HOOK (0–3 seconds; spoken line plus visual)
-3. BODY (3–22 seconds; natural spoken lines and simple shot directions)
-4. CTA (final 3–5 seconds; platform-appropriate and not pushy)
-5. ON-SCREEN TEXT (up to 3 short overlays)
-6. CREATOR NOTES (one practical filming tip)
+PRODUCT / BRAND BRIEF:
+${product}
 
-Make the script sound spoken, not like an advert. Tailor pacing and framing to the platform. Do not claim the creator has used the product unless the brief says so. Keep it concise and ready to film.`;
+PLATFORM: ${platform}
+CAMPAIGN OBJECTIVE: ${goal}
+VOICE / TONE: ${tone}
+REQUIRED CREATIVE FORMAT: ${template}
+RUNTIME: ${duration} seconds
+TARGET SPOKEN WORDS: ${wordTargets[duration]} words (natural speaking pace; do not count headings, shot directions or on-screen text).
+
+CREATIVE APPROACH:
+1. First identify the most interesting truthful angle available in the brief. Choose one central idea and stay focused.
+2. Write a hook that is specific to the product or audience. The first spoken sentence and first visual should work together to stop the scroll.
+3. Build a clear mini-story: attention → context or tension → product shown in a meaningful action → payoff or reason to care → natural next step. Adapt this structure to the selected template; do not force a generic formula.
+4. Include concrete shot directions synchronized with the dialogue. Specify what the creator does, what the camera sees and any useful close-up or cutaway.
+5. Keep every spoken line easy to say out loud. No essay-like sentences, robotic transitions or excessive product name repetition.
+6. Make the final script fit ${duration} seconds. Allocate timestamps across the full runtime, not just the first 20 seconds. The final CTA must finish at ${duration}s.
+7. Make the selected format unmistakable:
+   - Product demo: show a useful product interaction or feature, not just hold it up.
+   - Problem → solution: dramatize a recognizable friction point, then show a relevant use case without promising unverified results.
+   - Unboxing & first impression: use tactile reveal and honest first-look observations; do not pretend prior use.
+   - Storytime & personal angle: tell a compact relatable story, but never invent a real personal experience. Frame as a hypothetical or creator-led scenario if needed.
+   - Founder / brand story: use only supplied brand facts; do not invent a founder, origin or mission.
+   - Trend-led concept: create an original trend-adaptable format without copyrighted lyrics, audio or copied creator catchphrases.
+   - Feature spotlight: make one supplied feature the star and demonstrate why it matters.
+   - Offer & direct response: clearly present only the offer details supplied and use a direct, credible CTA.
+8. Tailor delivery to ${platform}. Avoid platform features or calls to action that do not fit.
+
+OUTPUT EXACTLY IN THIS FORMAT:
+
+CONCEPT
+One compelling sentence describing the central creative angle and why it fits the audience.
+
+HOOK (0–3s)
+VISUAL: A precise opening action or frame.
+DIALOGUE: The exact words the creator says.
+
+SCRIPT + SHOT LIST
+Use timestamped beats that cover the entire ${duration}-second runtime. For each beat include:
+VISUAL: Specific action, framing or cutaway.
+DIALOGUE: Exact spoken line (or write "No dialogue" when appropriate).
+Keep visual and dialogue tightly connected.
+
+CTA (${duration - 4}–${duration}s)
+Give the exact final spoken line and the action on screen. Make it fit the campaign objective without sounding pushy.
+
+ON-SCREEN TEXT
+Up to three short, readable overlays. Do not simply repeat every spoken line.
+
+CREATOR PERFORMANCE
+One or two specific notes on delivery, expression, movement or pacing.
+
+EDITING NOTES
+Two or three practical cuts, close-ups, sound cues or pacing choices that improve the video.
+
+PRODUCTION CHECK
+If a key product detail needed for a strong claim is missing, state exactly what must be confirmed. Otherwise write "No unverified product claims used."
+
+FINAL QUALITY CHECK:
+- Is the hook specific rather than generic?
+- Does the script demonstrate or dramatize something?
+- Does the selected template clearly shape the idea?
+- Is the dialogue natural when spoken aloud?
+- Does the script fit the requested runtime?
+- Are all factual claims supported by the brief?
+Revise silently until every answer is yes. Return only the finished script.`;
 
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
       method: "POST",

@@ -221,7 +221,7 @@ Revise silently until all checks pass. Return only the finished script.`;
         generationConfig: {
           temperature: 0.9,
           topP: 0.95,
-          maxOutputTokens: 2400,
+          maxOutputTokens: 8192,
         },
       }),
     });
@@ -235,11 +235,15 @@ Revise silently until all checks pass. Return only the finished script.`;
           : "";
       return reply({ error: message + hint }, response.status === 429 ? 429 : 502);
     }
-    const content = (result?.candidates?.[0]?.content?.parts || [])
+    const candidate = result?.candidates?.[0];
+    const content = (candidate?.content?.parts || [])
       .filter((part: any) => typeof part.text === "string")
       .map((part: any) => part.text)
       .join("\n")
       .trim();
+    if (candidate?.finishReason === "MAX_TOKENS") {
+      return reply({ error: "The AI response reached its output limit before the script was complete. Please try again with a shorter product brief or fewer attachments." }, 502);
+    }
     if (!content) return reply({ error: "The free AI service returned an empty script. Try again." }, 502);
     return reply({ content });
   } catch (error) {

@@ -25,11 +25,11 @@ Deno.serve(async (req) => {
     const authorization = req.headers.get("Authorization");
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    const openAiKey = Deno.env.get("GEMINI_API_KEY");
+    const geminiKey = Deno.env.get("GEMINI_API_KEY");
     if (!authorization?.startsWith("Bearer ") || !supabaseUrl || !anonKey) {
       return reply({ error: "Sign in to generate a script." }, 401);
     }
-    if (!openAiKey) {
+    if (!geminiKey) {
       return reply({ error: "AI script generation is not connected yet. Add GEMINI_API_KEY in Supabase Edge Function Secrets." }, 503);
     }
 
@@ -67,7 +67,7 @@ Make the script sound spoken, not like an advert. Tailor pacing and framing to t
 
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
       method: "POST",
-      headers: { "x-goog-api-key": openAiKey, "Content-Type": "application/json" },
+      headers: { "x-goog-api-key": geminiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "gemini-3.8-flash",
         system_instruction: system,

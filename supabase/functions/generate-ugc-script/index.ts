@@ -245,7 +245,63 @@ Revise silently until all checks pass. Return only the finished script.`;
       return reply({ error: "The AI response reached its output limit before the script was complete. Please try again with a shorter product brief or fewer attachments." }, 502);
     }
     if (!content) return reply({ error: "The free AI service returned an empty script. Try again." }, 502);
-    return reply({ content });
+
+    // Independent final editorial pass: check the complete ad against the supplied
+    // brief, remove unsupported claims, and reconcile the timeline/CTA/checklist.
+    const auditPrompt = `You are the final compliance editor for a UGC production script. Audit and revise the draft below using ONLY the product brief and campaign details supplied here. Return the corrected complete script in the same required section format. Do not explain your edits.
+
+PRODUCT / BRAND BRIEF:
+${product}
+
+PLATFORM: ${platform}
+CAMPAIGN OBJECTIVE: ${goal}
+VOICE / TONE: ${tone}
+FORMAT: ${template}
+RUNTIME: ${duration} seconds
+
+DRAFT TO AUDIT:
+${content}
+
+MANDATORY FINAL REPAIRS:
+- Treat the brief above as the only evidence. Do not treat claims written in the draft as evidence.
+- Remove any claim about product performance, skin results, ingredients, formula, sensory feel, suitability, speed, safety or efficacy unless that exact fact is explicitly supported by the brief.
+- In particular, "lightweight" does NOT prove non-greasy, non-sticky, comfortable after application, fast-absorbing, residue-free or suitable for all-day wear. Do not use any of those unless explicitly stated.
+- Do not disparage or generalize about other skincare/products (for example, "heavy products feel greasy all day") unless the brief provides evidence. Frame the audience tension around time, simplicity or routine clutter instead.
+- "Designed to", "helps", "may", "can" and "with consistent use" do NOT make an unsupported efficacy or sensory claim safe. Remove it unless supported.
+- Do not claim improved dullness, brightness, uneven tone or any skin result unless the brief explicitly substantiates that result.
+- A visual showing a serum drop, spreading texture or application may describe only what is visibly shown. Do not infer the finished skin feel or a result from the visual.
+- If the exact liquid colour/viscosity is unknown, do not prescribe a particular colour, thinness or fluid movement. Use a neutral shot of the sealed bottle, label, dropper or application only if that does not imply an unverified property.
+- The Production Check must name every material missing fact that the script still depends on. If unsupported claims are removed entirely, say that they were removed and do not ask for irrelevant confirmations. Never write "No unverified product claims used" if any unsupported claim remains anywhere.
+- Check every section, including concept, hook, dialogue, visuals, overlays, performance and editing notes. A claim hidden in a visual direction or overlay is still a claim.
+- The hook appears once in the timeline. SCRIPT starts at 3s. Time ranges must join exactly and end at ${duration}s.
+- The final timed scene is the CTA. The CTA heading is a reference copy of that exact final scene, not an extra scene. Its time range, action and dialogue must match word-for-word.
+- Count spoken words in the hook and timed script dialogue, including the CTA once only. Keep within the original target of ${wordTargets[duration]} words and a natural speaking pace.
+- Return the complete corrected advertisement, not an audit report. Do not add a separate explanation.`;
+
+    const auditResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+      method: "POST",
+      headers: { "x-goog-api-key": geminiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: "You are a meticulous UGC claims-compliance editor and production-script QA lead. Never invent product facts. Follow the supplied evidence exactly." }] },
+        contents: [{ role: "user", parts: [{ text: auditPrompt }] }],
+        generationConfig: { temperature: 0.2, topP: 0.8, maxOutputTokens: 8192 },
+      }),
+    });
+    if (!auditResponse.ok) {
+      // Keep the usable first draft if the optional QA pass is temporarily unavailable.
+      return reply({ content, qualityCheck: "The script was generated, but the final claim and timeline review could not run. Review the Production Check before filming." });
+    }
+    const audited = await auditResponse.json();
+    const auditedCandidate = audited?.candidates?.[0];
+    const auditedContent = (auditedCandidate?.content?.parts || [])
+      .filter((part: any) => typeof part.text === "string")
+      .map((part: any) => part.text)
+      .join("\\n")
+      .trim();
+    if (auditedCandidate?.finishReason === "MAX_TOKENS" || !auditedContent) {
+      return reply({ content, qualityCheck: "The script was generated, but the final claim and timeline review was incomplete. Review the Production Check before filming." });
+    }
+    return reply({ content: auditedContent, qualityChecked: true });
   } catch (error) {
     return reply({ error: error instanceof Error ? error.message : "Script generation failed." }, 500);
   }

@@ -60,6 +60,13 @@ CREATIVE ORIGINALITY
 - Do not repeat the same hook pattern, scene sequence, visual scenario or storytelling device within one script. Avoid familiar AI-ad clichés and stock phrases.
 - The concept must be specific enough that a creative director could explain why it belongs to this product and not a random competitor.
 
+FULL AD REQUIREMENT
+- Deliver the complete advertisement from the opening frame through the final CTA. Never return only a concept, hook, outline, sample, teaser, or partial first half.
+- The ad must contain a complete beginning, middle and ending: attention-grabbing hook, audience problem/desire, relevant product introduction, a truthful product demonstration, clear reason to care, and a natural purchase/action CTA.
+- Every timestamp must include the exact spoken dialogue and a filmable visual. Cover the entire selected runtime with no missing time gaps and no unfinished sentences.
+- The creator must show the product being used or meaningfully demonstrated wherever the brief allows. Do not substitute repeated talking-head shots for a real demonstration.
+- Make the finished result usable by a creator without needing the user to invent missing dialogue or scenes. Keep production notes separate from the spoken advertisement.
+
 QUALITY BAR
 - Find one specific, believable creative angle. Build the whole video around one audience tension, desire, objection, surprising detail or useful moment. Do not stack unrelated selling points.
 - The opening must earn attention immediately. Use a concrete observation, curiosity gap, relatable moment, visual reveal or pointed question. Never begin with "Hey guys", "Are you looking for", "Introducing", "In today's video", "I'm so excited", or generic claims like "This product is amazing".
@@ -104,6 +111,8 @@ CREATIVE APPROACH:
    - Feature spotlight: make one supplied feature the star and demonstrate why it matters.
    - Offer & direct response: clearly present only the offer details supplied and use a direct, credible CTA.
 9. Tailor delivery to ${platform}. Avoid platform features or calls to action that do not fit.
+
+OUTPUT A COMPLETE, READY-TO-FILM ADVERTISEMENT. Do not stop after the hook or first few scenes.
 
 OUTPUT EXACTLY IN THIS FORMAT:
 
@@ -183,7 +192,7 @@ Revise silently until every answer is yes. Return only the finished script.`;
         generationConfig: {
           temperature: 0.9,
           topP: 0.95,
-          maxOutputTokens: duration === "60" ? 1800 : duration === "40" ? 1300 : duration === "30" ? 1000 : 800,
+          maxOutputTokens: 2400,
         },
       }),
     });

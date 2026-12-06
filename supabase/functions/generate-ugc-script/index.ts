@@ -25,12 +25,12 @@ Deno.serve(async (req) => {
     const authorization = req.headers.get("Authorization");
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    const geminiKey = Deno.env.get("GEMINI_API_KEY");
+    const openaiKey = Deno.env.get("OPENAI_API_KEY");
     if (!authorization?.startsWith("Bearer ") || !supabaseUrl || !anonKey) {
       return reply({ error: "Sign in to generate a script." }, 401);
     }
-    if (!geminiKey) {
-      return reply({ error: "AI script generation is not connected yet. Add GEMINI_API_KEY in Supabase Edge Function Secrets." }, 503);
+    if (!openaiKey) {
+      return reply({ error: "OpenAI script generation is not connected yet. Add OPENAI_API_KEY in Supabase Edge Function Secrets." }, 503);
     }
 
     const authClient = createClient(supabaseUrl, anonKey, {
@@ -54,6 +54,12 @@ Deno.serve(async (req) => {
 
     const system = `You are an award-winning direct-response creative director and senior UGC scriptwriter. Your work should feel like a sharp human creative strategist wrote it for this exact product, audience, platform and campaign—not like a generic AI template.
 
+CREATIVE ORIGINALITY
+- Develop a fresh concept from the actual product brief. Do not default to a creator staring at a blank screen, talking to camera, unboxing, or listing benefits unless that is genuinely the strongest idea for this product.
+- Vary the creative device: visual metaphor, unexpected demonstration, mini-conflict, social situation, comparison, sensory detail, point of view, surprising use case, creator confession, myth check, or another product-relevant approach.
+- Do not repeat the same hook pattern, scene sequence, visual scenario or storytelling device within one script. Avoid familiar AI-ad clichés and stock phrases.
+- The concept must be specific enough that a creative director could explain why it belongs to this product and not a random competitor.
+
 QUALITY BAR
 - Find one specific, believable creative angle. Build the whole video around one audience tension, desire, objection, surprising detail or useful moment. Do not stack unrelated selling points.
 - The opening must earn attention immediately. Use a concrete observation, curiosity gap, relatable moment, visual reveal or pointed question. Never begin with "Hey guys", "Are you looking for", "Introducing", "In today's video", "I'm so excited", or generic claims like "This product is amazing".
@@ -61,7 +67,6 @@ QUALITY BAR
 - Make the idea visually filmable. Every scene must tell the creator what to show, what changes on screen and what the viewer should notice. Prefer actions, close-ups, demonstrations and specific moments over generic footage directions.
 - Make the selected template genuinely shape the narrative, not just the heading.
 - Make the CTA feel like the natural next step for the stated campaign goal. Do not use "link in bio" unless appropriate to the platform and goal.
-- Be original: do not reuse stock hooks or predictable "problem / solution / buy now" wording unless the brief genuinely calls for it. Avoid repeating the same hook structure within the same script.
 - Never invent product features, ingredients, materials, certifications, prices, discounts, performance results, medical claims, customer reviews, guarantees, founder history or creator experience. Only state facts supplied in the brief. If information is missing, focus on a visible demonstration, ask a natural question, or flag it in a short production note rather than fabricating.
 - If the brief is sparse, make a creative but safe angle from the information actually supplied. Do not fill gaps with made-up specifics.
 - Keep dialogue realistic at approximately 130–145 spoken words per minute. Respect the requested runtime; shot directions and headings do not count as spoken words.
@@ -83,12 +88,13 @@ TARGET SPOKEN WORDS: ${wordTargets[duration]} words (natural speaking pace; do n
 
 CREATIVE APPROACH:
 1. First identify the most interesting truthful angle available in the brief. Choose one central idea and stay focused.
-2. Write a hook that is specific to the product or audience. The first spoken sentence and first visual should work together to stop the scroll.
-3. Build a clear mini-story: attention → context or tension → product shown in a meaningful action → payoff or reason to care → natural next step. Adapt this structure to the selected template; do not force a generic formula.
-4. Include concrete shot directions synchronized with the dialogue. Specify what the creator does, what the camera sees and any useful close-up or cutaway.
-5. Keep every spoken line easy to say out loud. No essay-like sentences, robotic transitions or excessive product name repetition.
-6. Make the final script fit ${duration} seconds. Allocate timestamps across the full runtime, not just the first 20 seconds. The final CTA must finish at ${duration}s.
-7. Make the selected format unmistakable:
+2. Choose a creative device that fits this particular product. Do not use a generic blank-screen, creator-confusion or standard talking-head concept by default.
+3. Write a hook that is specific to the product or audience. The first spoken sentence and first visual should work together to stop the scroll.
+4. Build a clear mini-story: attention → context or tension → product shown in a meaningful action → payoff or reason to care → natural next step. Adapt this structure to the selected template; do not force a generic formula.
+5. Include concrete shot directions synchronized with the dialogue. Specify what the creator does, what the camera sees and any useful close-up or cutaway.
+6. Keep every spoken line easy to say out loud. No essay-like sentences, robotic transitions or excessive product name repetition.
+7. Make the final script fit ${duration} seconds. Allocate timestamps across the full runtime, not just the first 20 seconds. The final CTA must finish at ${duration}s.
+8. Make the selected format unmistakable:
    - Product demo: show a useful product interaction or feature, not just hold it up.
    - Problem → solution: dramatize a recognizable friction point, then show a relevant use case without promising unverified results.
    - Unboxing & first impression: use tactile reveal and honest first-look observations; do not pretend prior use.
@@ -97,7 +103,7 @@ CREATIVE APPROACH:
    - Trend-led concept: create an original trend-adaptable format without copyrighted lyrics, audio or copied creator catchphrases.
    - Feature spotlight: make one supplied feature the star and demonstrate why it matters.
    - Offer & direct response: clearly present only the offer details supplied and use a direct, credible CTA.
-8. Tailor delivery to ${platform}. Avoid platform features or calls to action that do not fit.
+9. Tailor delivery to ${platform}. Avoid platform features or calls to action that do not fit.
 
 OUTPUT EXACTLY IN THIS FORMAT:
 
@@ -131,6 +137,7 @@ If a key product detail needed for a strong claim is missing, state exactly what
 
 FINAL QUALITY CHECK:
 - Is the hook specific rather than generic?
+- Is the concept genuinely distinctive and product-specific?
 - Does the script demonstrate or dramatize something?
 - Does the selected template clearly shape the idea?
 - Is the dialogue natural when spoken aloud?
@@ -138,29 +145,30 @@ FINAL QUALITY CHECK:
 - Are all factual claims supported by the brief?
 Revise silently until every answer is yes. Return only the finished script.`;
 
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+    const model = Deno.env.get("OPENAI_MODEL") || "gpt-6.2-astra";
+    const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
-      headers: { "x-goog-api-key": geminiKey, "Content-Type": "application/json" },
+      headers: { "Authorization": `Bearer ${openaiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "gemini-3.8-flash",
-        system_instruction: system,
+        model,
+        instructions: system,
         input: userPrompt,
-        generation_config: { max_output_tokens: duration === "60" ? 1500 : duration === "40" ? 1100 : duration === "30" ? 850 : 650 },
+        max_output_tokens: duration === "60" ? 1800 : duration === "40" ? 1300 : duration === "30" ? 1000 : 800,
       }),
     });
     const result = await response.json();
     if (!response.ok) {
-      const message = result?.error?.message || "The AI provider could not generate a script.";
+      const message = result?.error?.message || "OpenAI could not generate a script.";
       return reply({ error: message }, response.status === 429 ? 429 : 502);
     }
-    const content = (result?.steps || [])
-      .filter((step: any) => step.type === "model_output")
-      .flatMap((step: any) => step.content || [])
-      .filter((part: any) => part.type === "text" && typeof part.text === "string")
+    const content = (result?.output || [])
+      .filter((item: any) => item.type === "message")
+      .flatMap((item: any) => item.content || [])
+      .filter((part: any) => part.type === "output_text" && typeof part.text === "string")
       .map((part: any) => part.text)
       .join("\n")
       .trim();
-    if (!content) return reply({ error: "The AI provider returned an empty script. Try again." }, 502);
+    if (!content) return reply({ error: "OpenAI returned an empty script. Try again." }, 502);
     return reply({ content });
   } catch (error) {
     return reply({ error: error instanceof Error ? error.message : "Script generation failed." }, 500);

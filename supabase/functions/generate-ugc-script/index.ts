@@ -91,7 +91,7 @@ Make the script sound spoken, not like an advert. Tailor pacing and framing to t
       .flatMap((step: any) => step.content || [])
       .filter((part: any) => part.type === "text" && typeof part.text === "string")
       .map((part: any) => part.text)
-      .join("\\n")
+      .join("\n")
       .trim();
     if (!content) return reply({ error: "The AI provider returned an empty script. Try again." }, 502);
     return reply({ content });

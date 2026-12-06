@@ -146,13 +146,41 @@ FINAL QUALITY CHECK:
 Revise silently until every answer is yes. Return only the finished script.`;
 
     const model = Deno.env.get("OPENAI_MODEL") || "gpt-6.2-astra";
+    const attached = Array.isArray(input.attachments) ? input.attachments.slice(0, 5) : [];
+    const multimodalContent: any[] = [{ type: "input_text", text: userPrompt }];
+    let totalAttachmentBytes = 0;
+    for (const file of attached) {
+      const name = String(file?.name ?? "attachment").slice(0, 180);
+      const mime = String(file?.type ?? "");
+      const dataUrl = String(file?.dataUrl ?? "");
+      const match = dataUrl.match(/^data:([^;,]+);base64,([A-Za-z0-9+/=]+)$/);
+      if (!match || match[1] !== mime) return reply({ error: "One of the attached files could not be read. Remove it and attach it again." }, 400);
+      const base64 = match[2];
+      const estimatedBytes = Math.floor(base64.length * 3 / 4);
+      totalAttachmentBytes += estimatedBytes;
+      if (estimatedBytes > 8 * 1024 * 1024 || totalAttachmentBytes > 16 * 1024 * 1024) {
+        return reply({ error: "Attachments must be 8 MB or smaller each, with a 16 MB total limit." }, 413);
+      }
+      if (mime.startsWith("image/")) {
+        if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mime)) return reply({ error: "Use JPG, PNG, WEBP or GIF images." }, 400);
+        multimodalContent.push({ type: "input_image", image_url: dataUrl, detail: "high" });
+      } else if (mime === "application/pdf") {
+        multimodalContent.push({ type: "input_file", filename: name, file_data: dataUrl });
+      } else if (mime === "text/plain") {
+        const decoded = new TextDecoder().decode(Uint8Array.from(atob(base64), (char) => char.charCodeAt(0)));
+        multimodalContent.push({ type: "input_text", text: "\n\nATTACHED TEXT FILE (" + name + "):\n" + decoded.slice(0, 20000) });
+      } else {
+        return reply({ error: "Supported attachments are JPG, PNG, WEBP, GIF, PDF and TXT files." }, 400);
+      }
+    }
+
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: { "Authorization": `Bearer ${openaiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model,
         instructions: system,
-        input: userPrompt,
+        input: [{ role: "user", content: multimodalContent }],
         max_output_tokens: duration === "60" ? 1800 : duration === "40" ? 1300 : duration === "30" ? 1000 : 800,
       }),
     });

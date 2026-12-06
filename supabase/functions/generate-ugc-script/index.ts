@@ -25,12 +25,12 @@ Deno.serve(async (req) => {
     const authorization = req.headers.get("Authorization");
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    const openaiKey = Deno.env.get("OPENAI_API_KEY");
+    const geminiKey = Deno.env.get("GEMINI_API_KEY");
     if (!authorization?.startsWith("Bearer ") || !supabaseUrl || !anonKey) {
       return reply({ error: "Sign in to generate a script." }, 401);
     }
-    if (!openaiKey) {
-      return reply({ error: "OpenAI script generation is not connected yet. Add OPENAI_API_KEY in Supabase Edge Function Secrets." }, 503);
+    if (!geminiKey) {
+      return reply({ error: "Free AI generation is not connected. Add your Gemini API key as GEMINI_API_KEY in Supabase Edge Function Secrets." }, 503);
     }
 
     const authClient = createClient(supabaseUrl, anonKey, {
@@ -145,9 +145,9 @@ FINAL QUALITY CHECK:
 - Are all factual claims supported by the brief?
 Revise silently until every answer is yes. Return only the finished script.`;
 
-    const model = Deno.env.get("OPENAI_MODEL") || "gpt-6.2-astra";
+    const model = Deno.env.get("GEMINI_MODEL") || "gemini-3-flash-preview";
     const attached = Array.isArray(input.attachments) ? input.attachments.slice(0, 5) : [];
-    const multimodalContent: any[] = [{ type: "input_text", text: userPrompt }];
+    const parts: any[] = [{ text: system + "\n\n" + userPrompt }];
     let totalAttachmentBytes = 0;
     for (const file of attached) {
       const name = String(file?.name ?? "attachment").slice(0, 180);
@@ -161,42 +161,48 @@ Revise silently until every answer is yes. Return only the finished script.`;
       if (estimatedBytes > 8 * 1024 * 1024 || totalAttachmentBytes > 16 * 1024 * 1024) {
         return reply({ error: "Attachments must be 8 MB or smaller each, with a 16 MB total limit." }, 413);
       }
-      if (mime.startsWith("image/")) {
-        if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mime)) return reply({ error: "Use JPG, PNG, WEBP or GIF images." }, 400);
-        multimodalContent.push({ type: "input_image", image_url: dataUrl, detail: "high" });
-      } else if (mime === "application/pdf") {
-        multimodalContent.push({ type: "input_file", filename: name, file_data: dataUrl });
+      if (mime.startsWith("image/") || mime === "application/pdf") {
+        const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
+        if (!allowed.includes(mime)) return reply({ error: "Use JPG, PNG, WEBP, GIF or PDF files." }, 400);
+        parts.push({ inline_data: { mime_type: mime, data: base64 } });
+        parts.push({ text: "The previous attached file is named: " + name + ". Use it as reference material when relevant." });
       } else if (mime === "text/plain") {
         const decoded = new TextDecoder().decode(Uint8Array.from(atob(base64), (char) => char.charCodeAt(0)));
-        multimodalContent.push({ type: "input_text", text: "\n\nATTACHED TEXT FILE (" + name + "):\n" + decoded.slice(0, 20000) });
+        parts.push({ text: "\n\nATTACHED TEXT FILE (" + name + "):\n" + decoded.slice(0, 20000) });
       } else {
         return reply({ error: "Supported attachments are JPG, PNG, WEBP, GIF, PDF and TXT files." }, 400);
       }
     }
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
       method: "POST",
-      headers: { "Authorization": `Bearer ${openaiKey}`, "Content-Type": "application/json" },
+      headers: { "x-goog-api-key": geminiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model,
-        instructions: system,
-        input: [{ role: "user", content: multimodalContent }],
-        max_output_tokens: duration === "60" ? 1800 : duration === "40" ? 1300 : duration === "30" ? 1000 : 800,
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts: parts }],
+        generationConfig: {
+          temperature: 0.9,
+          topP: 0.95,
+          maxOutputTokens: duration === "60" ? 1800 : duration === "40" ? 1300 : duration === "30" ? 1000 : 800,
+        },
       }),
     });
     const result = await response.json();
     if (!response.ok) {
-      const message = result?.error?.message || "OpenAI could not generate a script.";
-      return reply({ error: message }, response.status === 429 ? 429 : 502);
+      const message = result?.error?.message || "The free AI service could not generate a script.";
+      const hint = response.status === 429
+        ? " The free usage limit may have been reached. Wait for the quota to reset and try again."
+        : response.status === 403
+          ? " This Gemini project may not be eligible for free API access. Check its status in Google AI Studio."
+          : "";
+      return reply({ error: message + hint }, response.status === 429 ? 429 : 502);
     }
-    const content = (result?.output || [])
-      .filter((item: any) => item.type === "message")
-      .flatMap((item: any) => item.content || [])
-      .filter((part: any) => part.type === "output_text" && typeof part.text === "string")
+    const content = (result?.candidates?.[0]?.content?.parts || [])
+      .filter((part: any) => typeof part.text === "string")
       .map((part: any) => part.text)
       .join("\n")
       .trim();
-    if (!content) return reply({ error: "OpenAI returned an empty script. Try again." }, 502);
+    if (!content) return reply({ error: "The free AI service returned an empty script. Try again." }, 502);
     return reply({ content });
   } catch (error) {
     return reply({ error: error instanceof Error ? error.message : "Script generation failed." }, 500);

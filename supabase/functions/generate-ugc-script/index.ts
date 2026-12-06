@@ -45,13 +45,15 @@ Deno.serve(async (req) => {
     const platform = String(input.platform ?? "TikTok").trim().slice(0, 80);
     const goal = String(input.goal ?? "Product launch").trim().slice(0, 100);
     const tone = String(input.tone ?? "Authentic & relatable").trim().slice(0, 100);
+    const requestedDuration = String(input.duration ?? "30");
+    const duration = ["20", "30", "40", "60"].includes(requestedDuration) ? requestedDuration : "30";
     const requestedTemplate = String(input.template ?? "Product demo").trim();
     const allowedTemplates = ["Product demo", "Problem → solution", "Unboxing & first impression", "Storytime & personal angle", "Founder / brand story", "Trend-led concept", "Feature spotlight", "Offer & direct response"];
     const template = allowedTemplates.includes(requestedTemplate) ? requestedTemplate : "Product demo";
     if (product.length < 8) return reply({ error: "Add a little more detail about the product (at least 8 characters)." }, 400);
 
     const system = "You are a senior UGC creative strategist. Create specific, shootable creator content. Never invent product ingredients, certifications, performance results, testimonials, prices, discounts, or guarantees. If a claim is not in the brief, phrase it as something the creator should demonstrate or verify, not as a fact. Avoid generic hype and fake personal experience.";
-    const userPrompt = `Write one original 25–35 second UGC video script using this brief.
+    const userPrompt = `Write one original ${duration}-second UGC video script using this brief. Match the spoken word count and scene pacing to ${duration} seconds. Approximate spoken-word targets: 20 seconds = 40–50 words; 30 seconds = 60–75 words; 40 seconds = 80–100 words; 60 seconds = 120–150 words. Do not pad a short script or rush a long one.
 
 Product / brand: ${product}
 Platform: ${platform}
@@ -78,7 +80,7 @@ Make the script sound spoken, not like an advert. Tailor pacing and framing to t
         model: "gemini-3.8-flash",
         system_instruction: system,
         input: userPrompt,
-        generation_config: { max_output_tokens: 850 },
+        generation_config: { max_output_tokens: duration === "60" ? 1500 : duration === "40" ? 1100 : duration === "30" ? 850 : 650 },
       }),
     });
     const result = await response.json();

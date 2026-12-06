@@ -1,0 +1,89 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+
+const appOrigin = (() => {
+  try { return new URL(Deno.env.get("APP_URL") ?? "").origin; }
+  catch { return "*"; }
+})();
+const corsHeaders = {
+  "Access-Control-Allow-Origin": appOrigin,
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function reply(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405);
+
+  try {
+    const authorization = req.headers.get("Authorization");
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const openAiKey = Deno.env.get("OPENAI_API_KEY");
+    if (!authorization?.startsWith("Bearer ") || !supabaseUrl || !anonKey) {
+      return reply({ error: "Sign in to generate a script." }, 401);
+    }
+    if (!openAiKey) {
+      return reply({ error: "AI script generation is not connected yet. Add OPENAI_API_KEY in Supabase Edge Function Secrets." }, 503);
+    }
+
+    const authClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authorization } },
+      auth: { persistSession: false },
+    });
+    const { data: authData, error: authError } = await authClient.auth.getUser();
+    if (authError || !authData.user) return reply({ error: "Your session has expired. Sign in again." }, 401);
+
+    const input = await req.json();
+    const product = String(input.product ?? "").trim().slice(0, 1800);
+    const platform = String(input.platform ?? "TikTok").trim().slice(0, 80);
+    const goal = String(input.goal ?? "Product launch").trim().slice(0, 100);
+    const tone = String(input.tone ?? "Authentic & relatable").trim().slice(0, 100);
+    if (product.length < 8) return reply({ error: "Add a little more detail about the product (at least 8 characters)." }, 400);
+
+    const system = "You are a senior UGC creative strategist. Create specific, shootable creator content. Never invent product ingredients, certifications, performance results, testimonials, prices, discounts, or guarantees. If a claim is not in the brief, phrase it as something the creator should demonstrate or verify, not as a fact. Avoid generic hype and fake personal experience.";
+    const userPrompt = `Write one original 25–35 second UGC video script using this brief.
+
+Product / brand: ${product}
+Platform: ${platform}
+Campaign goal: ${goal}
+Creative tone: ${tone}
+
+Return plain text with these sections:
+1. CONCEPT (one sentence)
+2. HOOK (0–3 seconds; spoken line plus visual)
+3. BODY (3–22 seconds; natural spoken lines and simple shot directions)
+4. CTA (final 3–5 seconds; platform-appropriate and not pushy)
+5. ON-SCREEN TEXT (up to 3 short overlays)
+6. CREATOR NOTES (one practical filming tip)
+
+Make the script sound spoken, not like an advert. Tailor pacing and framing to the platform. Do not claim the creator has used the product unless the brief says so. Keep it concise and ready to film.`;
+
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${openAiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        temperature: 0.8,
+        max_tokens: 850,
+        messages: [{ role: "system", content: system }, { role: "user", content: userPrompt }],
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      const message = result?.error?.message || "The AI provider could not generate a script.";
+      return reply({ error: message }, response.status === 429 ? 429 : 502);
+    }
+    const content = result?.choices?.[0]?.message?.content?.trim();
+    if (!content) return reply({ error: "The AI provider returned an empty script. Try again." }, 502);
+    return reply({ content });
+  } catch (error) {
+    return reply({ error: error instanceof Error ? error.message : "Script generation failed." }, 500);
+  }
+});

@@ -25,12 +25,12 @@ Deno.serve(async (req) => {
     const authorization = req.headers.get("Authorization");
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    const openAiKey = Deno.env.get("OPENAI_API_KEY");
+    const openAiKey = Deno.env.get("GEMINI_API_KEY");
     if (!authorization?.startsWith("Bearer ") || !supabaseUrl || !anonKey) {
       return reply({ error: "Sign in to generate a script." }, 401);
     }
     if (!openAiKey) {
-      return reply({ error: "AI script generation is not connected yet. Add OPENAI_API_KEY in Supabase Edge Function Secrets." }, 503);
+      return reply({ error: "AI script generation is not connected yet. Add GEMINI_API_KEY in Supabase Edge Function Secrets." }, 503);
     }
 
     const authClient = createClient(supabaseUrl, anonKey, {
@@ -65,14 +65,14 @@ Return plain text with these sections:
 
 Make the script sound spoken, not like an advert. Tailor pacing and framing to the platform. Do not claim the creator has used the product unless the brief says so. Keep it concise and ready to film.`;
 
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
       method: "POST",
-      headers: { Authorization: `Bearer ${openAiKey}`, "Content-Type": "application/json" },
+      headers: { "x-goog-api-key": openAiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
-        temperature: 0.8,
-        max_tokens: 850,
-        messages: [{ role: "system", content: system }, { role: "user", content: userPrompt }],
+        model: "gemini-3.8-flash",
+        system_instruction: system,
+        input: userPrompt,
+        generation_config: { max_output_tokens: 850 },
       }),
     });
     const result = await response.json();
@@ -80,7 +80,13 @@ Make the script sound spoken, not like an advert. Tailor pacing and framing to t
       const message = result?.error?.message || "The AI provider could not generate a script.";
       return reply({ error: message }, response.status === 429 ? 429 : 502);
     }
-    const content = result?.choices?.[0]?.message?.content?.trim();
+    const content = (result?.steps || [])
+      .filter((step: any) => step.type === "model_output")
+      .flatMap((step: any) => step.content || [])
+      .filter((part: any) => part.type === "text" && typeof part.text === "string")
+      .map((part: any) => part.text)
+      .join("\\n")
+      .trim();
     if (!content) return reply({ error: "The AI provider returned an empty script. Try again." }, 502);
     return reply({ content });
   } catch (error) {
